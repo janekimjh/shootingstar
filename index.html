@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>별똥별 잡기 게임</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(to top, #00111a, #000);
+      font-family: 'Press Start 2P', cursive, sans-serif;
+      color: white;
+      text-align: center;
+      height: 100vh;
+    }
+    #score, #timer {
+      position: absolute;
+      top: 10px;
+      font-size: 14px;
+      text-shadow: 0 0 3px #fff;
+    }
+    #score { left: 10px; }
+    #timer { right: 10px; }
+
+    .star {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: yellow;
+      border-radius: 50%;
+      box-shadow: 0 0 5px #fff;
+      cursor: pointer;
+      image-rendering: pixelated;
+    }
+
+    #message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 20px;
+      color: pink;
+      display: none;
+      text-shadow: 0 0 3px #fff;
+    }
+
+    #gameOver {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 20px;
+      color: lightgreen;
+      display: none;
+      text-shadow: 0 0 3px #fff;
+    }
+  </style>
+</head>
+<body>
+  <div id="score">Score: 0</div>
+  <div id="timer">Time: 20</div>
+  <div id="message">Make a wish!</div>
+  <div id="gameOver">Game Over!</div>
+
+  <script>
+    const scoreEl = document.getElementById("score");
+    const timerEl = document.getElementById("timer");
+    const messageEl = document.getElementById("message");
+    const gameOverEl = document.getElementById("gameOver");
+
+    let score = 0;
+    let timeLeft = 20;
+    let gameInterval;
+    let starInterval;
+
+    function createStar() {
+      const star = document.createElement("div");
+      star.classList.add("star");
+      star.style.left = Math.random() * (window.innerWidth - 20) + "px";
+      star.style.top = "0px";
+
+      document.body.appendChild(star);
+
+      let fallSpeed = 2 + Math.random() * 3;
+      let fall = setInterval(() => {
+        let top = parseFloat(star.style.top);
+        if (top > window.innerHeight) {
+          star.remove();
+          clearInterval(fall);
+        } else {
+          star.style.top = top + fallSpeed + "px";
+        }
+      }, 20);
+
+      star.addEventListener("click", () => {
+        score++;
+        scoreEl.textContent = "Score: " + score;
+        showMessage();
+        star.remove();
+        clearInterval(fall);
+      });
+    }
+
+    function showMessage() {
+      messageEl.style.display = "block";
+      setTimeout(() => {
+        messageEl.style.display = "none";
+      }, 500);
+    }
+
+    function startGame() {
+      gameInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = "Time: " + timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+
+      starInterval = setInterval(() => {
+        createStar();
+      }, 700);
+    }
+
+    function endGame() {
+      clearInterval(gameInterval);
+      clearInterval(starInterval);
+      document.querySelectorAll(".star").forEach(star => star.remove());
+      gameOverEl.textContent = "Game Over! Final Score: " + score;
+      gameOverEl.style.display = "block";
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
